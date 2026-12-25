@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import './App.css';
-
+const API_URL = 'https://foodapp-backend-3hd3.onrender.com';
 const money = value => '₹' + Number(value || 0).toLocaleString('en-IN', {
   minimumFractionDigits: 2, maximumFractionDigits: 2
 });
@@ -86,7 +86,7 @@ function App() {
   }, [token]);
   useEffect(() => {
     const controller = new AbortController();
-    fetch('/api/restaurants/', { signal: controller.signal })
+    fetch(`${API_URL}/api/restaurants/`, { signal: controller.signal })
       .then(res => { if (!res.ok) throw Error('Menu unavailable'); return res.json(); })
       .then(data => { setRestaurants(Array.isArray(data) ? data : data.results || []); setLoading(false); })
       .catch(err => { if (err.name !== 'AbortError') { setError('Unable to load the menu. Check that Django is running.'); setLoading(false); } });
@@ -128,7 +128,7 @@ function App() {
   function removeFromCart(id) { setCart(old => old.filter(i => i.id !== id)); }
 async function reorder(order) {
   try {
-    const res = await fetch('/api/fooditems/');
+const res = await fetch(`${API_URL}/api/fooditems/`);
     if (!res.ok) throw new Error();
 
     const data = await res.json();
@@ -163,7 +163,7 @@ async function reorder(order) {
     e.preventDefault();
     setAuthBusy(true); setAuthMessage('');
     try {
-      const response = await fetch(isRegister ? '/api/register/' : '/api/login/', {
+      const response = await fetch(API_URL + (isRegister ? '/api/register/' : '/api/login/'), {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(isRegister ? { username: username.trim(), email, password } : { username: username.trim(), password })
       });
@@ -216,7 +216,7 @@ async function reorder(order) {
   if (!refresh || !activeToken) return null;
 
   try {
-    const res = await fetch("/api/token/refresh/", {
+    const res = await fetch(`${API_URL}/api/token/refresh/`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json"
@@ -292,7 +292,7 @@ async function fetchSavedAddresses() {
   if (!activeToken) return;
 
   try {
-    const res = await fetch('/api/addresses/', {
+    const res = await fetch(`${API_URL}/api/addresses/`, {
       headers: {
         Authorization: 'Bearer ' + activeToken
       }
@@ -326,7 +326,7 @@ async function updateSavedAddress(id) {
   }
 
   try {
-    const res = await fetch(`/api/addresses/${id}/`, {
+    const res = await fetch(`${API_URL}/api/addresses/${id}/`, {
       method: "PATCH",
       headers: {
         "Content-Type": "application/json",
@@ -358,7 +358,7 @@ async function deleteSavedAddress(id) {
   if (!window.confirm("Delete this address?")) return;
 
   try {
-    const res = await fetch(`/api/addresses/${id}/`, {
+    const res = await fetch(`${API_URL}/api/addresses/${id}/`, {
       method: "DELETE",
       headers: {
         Authorization: "Bearer " + activeToken
@@ -385,7 +385,7 @@ async function saveNewAddress() {
   if (!activeToken) return;
 
   try {
-    const res = await fetch('/api/addresses/', {
+    const res = await fetch(`${API_URL}/api/addresses/`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -428,7 +428,7 @@ useEffect(() => {
     if (!activeToken) return;
     setOrdersBusy(true); setOrderError('');
     try {
-      const res = await fetch('/api/my-orders/', { headers: { Authorization: 'Bearer ' + activeToken } });
+      const res = await fetch(`${API_URL}/api/my-orders/`, { headers: { Authorization: 'Bearer ' + activeToken } });
       if (session.current !== activeToken) return;
       if (res.status === 401) {
   const newToken = await refreshAccessToken();
@@ -469,7 +469,7 @@ useEffect(() => {
 
   try {
     const res = await fetch(
-      `/api/orders/${orderId}/cancel/`,
+      `${API_URL}/api/orders/${orderId}/cancel/`,
       {
         method: "POST",
         headers: {
@@ -503,7 +503,7 @@ function openOrders() {
     const activeToken = token;
     setPlacing(true);
     try {
-      const res = await fetch('/api/orders/', {
+      const res = await fetch(`${API_URL}/api/orders/`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + activeToken },
         body: JSON.stringify({
