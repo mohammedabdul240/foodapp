@@ -1,0 +1,24 @@
+# Private environment variables
+.env
+.env.*
+
+# Python
+venv/
+__pycache__/
+*.pyc
+
+# Local database
+db.sqlite3
+
+# React
+node_modules/
+dist/
+
+# Backup files
+App_backup.jsx
+
+# Django static output
+staticfiles/
+
+# Editor settings
+.vscode/
